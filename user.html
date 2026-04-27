@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Logistiqo — Track Your Shipment</title>
+  <meta name="description" content="Track your shipments in real-time with Logistiqo user dashboard."/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    .dash{padding:100px 48px 60px;min-height:100vh}
+    .dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px;flex-wrap:wrap;gap:16px}
+    .dash-welcome h1{font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:4px}
+    .dash-welcome p{color:var(--text-secondary);font-size:15px}
+    .user-info{display:flex;align-items:center;gap:12px}
+    .user-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#ff6b6b);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+    .user-detail span{display:block;font-size:14px;font-weight:600}
+    .user-detail small{color:var(--text-muted);font-size:12px}
+    .track-section{max-width:700px;margin:0 auto 60px}
+    .search-box{display:flex;gap:12px;margin-bottom:12px}
+    .search-input{flex:1;padding:18px 24px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:var(--radius-lg);color:#fff;font-size:16px;font-family:'Inter',sans-serif;outline:none;transition:var(--transition)}
+    .search-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+    .search-input::placeholder{color:var(--text-muted)}
+    .search-hint{font-size:12px;color:var(--text-muted);padding-left:4px}
+    .result-card{margin-top:40px;padding:40px;border-radius:var(--radius-lg);background:rgba(255,255,255,.04);border:1px solid var(--border);display:none;animation:fadeUp .5s ease}
+    .result-card.show{display:block}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .result-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px}
+    .result-id{font-size:24px;font-weight:800;letter-spacing:-0.5px}
+    .result-id span{color:var(--text-muted);font-weight:400;font-size:14px;display:block;margin-top:2px}
+    .result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:32px}
+    .result-item{padding:24px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--radius)}
+    .result-item-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px}
+    .result-item-value{font-size:18px;font-weight:700}
+    .timeline{position:relative;padding-left:32px;border-left:2px solid var(--border)}
+    .timeline-item{position:relative;padding-bottom:28px}
+    .timeline-item:last-child{padding-bottom:0}
+    .timeline-dot{position:absolute;left:-39px;width:14px;height:14px;border-radius:50%;border:3px solid var(--border);background:var(--bg-dark)}
+    .timeline-dot.active{border-color:var(--success);background:var(--success);box-shadow:0 0 12px rgba(34,197,94,.4)}
+    .timeline-dot.pending{border-color:var(--text-muted)}
+    .timeline-title{font-size:14px;font-weight:600;margin-bottom:2px}
+    .timeline-time{font-size:12px;color:var(--text-muted)}
+    .empty-state{text-align:center;padding:80px 20px;color:var(--text-muted)}
+    .empty-icon{font-size:64px;margin-bottom:16px;display:block}
+    .empty-title{font-size:20px;font-weight:700;color:var(--text-primary);margin-bottom:8px}
+    .empty-desc{font-size:14px;max-width:400px;margin:0 auto}
+    .loading-shimmer{height:200px;border-radius:var(--radius-lg);background:linear-gradient(90deg,rgba(255,255,255,.03) 25%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.03) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;display:none;margin-top:40px}
+    .loading-shimmer.show{display:block}
+    @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+    @media(max-width:768px){.dash{padding:100px 20px 40px}.search-box{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="page-loader" id="loader"><div class="loader-ring"></div><span style="color:var(--text-muted);font-size:14px">Loading dashboard...</span></div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo"><div class="nav-logo-icon">🚢</div><span class="nav-logo-text">Logistiqo</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="user.html" class="active">Track</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#" class="btn btn-outline" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="dash">
+    <div class="container">
+      <div class="dash-header">
+        <div class="dash-welcome">
+          <h1>📦 Track Your Shipment</h1>
+          <p>Enter your tracking ID to get real-time status updates</p>
+        </div>
+        <div class="user-info" id="userInfo">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div class="user-detail">
+            <span id="userName">User</span>
+            <small id="userEmail">user@logistiqo.com</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="track-section">
+        <div class="search-box">
+          <input class="search-input" id="trackInput" placeholder="Enter Tracking ID (e.g. TRK-2024-001)" onkeydown="if(event.key==='Enter')trackShipment()"/>
+          <button class="btn btn-primary btn-lg" onclick="trackShipment()">🔍 Track</button>
+        </div>
+        <div class="search-hint">Press Enter or click Track to search</div>
+
+        <div class="loading-shimmer" id="loadingShimmer"></div>
+
+        <div class="result-card" id="resultCard">
+          <div class="result-header">
+            <div class="result-id" id="resultId">TRK-2024-001<span>Shipment Details</span></div>
+            <div id="resultBadge"></div>
+          </div>
+          <div class="result-grid">
+            <div class="result-item">
+              <div class="result-item-label">Status</div>
+              <div class="result-item-value" id="resultStatus">—</div>
+            </div>
+            <div class="result-item">
+              <div class="result-item-label">Carrier</div>
+              <div class="result-item-value" id="resultCarrier">—</div>
+            </div>
+            <div class="result-item">
+              <div class="result-item-label">Last Updated</div>
+              <div class="result-item-value" id="resultTime">—</div>
+            </div>
+          </div>
+
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:20px;color:var(--text-secondary)">Shipment Timeline</h3>
+          <div class="timeline" id="timeline"></div>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <span class="empty-icon">🔍</span>
+          <div class="empty-title">Search for a Shipment</div>
+          <div class="empty-desc">Enter your tracking ID above to get real-time delivery status, carrier info, and timeline.</div>
+        </div>
+
+        <div class="result-card" id="errorCard" style="border-color:rgba(239,68,68,.3)">
+          <div style="text-align:center;padding:20px">
+            <span style="font-size:48px;display:block;margin-bottom:12px">❌</span>
+            <div style="font-size:18px;font-weight:700;margin-bottom:8px" id="errorTitle">Not Found</div>
+            <div style="color:var(--text-secondary);font-size:14px" id="errorMsg">We couldn't find that tracking ID. Check and try again.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;max-width:1200px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">🚢</span><span style="font-weight:700;color:var(--text-primary)">Logistiqo</span></div>
+      <div style="font-size:12px;color:var(--text-muted)">Powered by AWS</div>
+    </div>
+  </footer>
+
+  <script>
+    const API_BASE = "https://c2fh60fzp7.execute-api.ap-south-1.amazonaws.com/prod";
+
+    // Auth guard
+    window.addEventListener('load', () => {
+      const token = sessionStorage.getItem('logistiqo_token');
+      if (!token) { window.location.href = 'login.html'; return; }
+
+      const name = sessionStorage.getItem('logistiqo_name') || 'User';
+      const email = sessionStorage.getItem('logistiqo_email') || '';
+      document.getElementById('userName').textContent = name;
+      document.getElementById('userEmail').textContent = email;
+      document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+
+      // Check for quick track from landing
+      const quickId = sessionStorage.getItem('quickTrackId');
+      if (quickId) {
+        document.getElementById('trackInput').value = quickId;
+        sessionStorage.removeItem('quickTrackId');
+        setTimeout(() => trackShipment(), 300);
+      }
+
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        setTimeout(() => document.getElementById('loader').style.display='none', 400);
+      }, 400);
+    });
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = 'login.html';
+    }
+
+    function showToast(msg, type) {
+      const c = document.getElementById('toastContainer');
+      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.innerHTML = `<span class="toast-icon">${icons[type]}</span><span>${msg}</span>`;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    }
+
+    function getBadgeClass(status) {
+      const s = (status || '').toLowerCase().replace(/\s+/g, '_');
+      if (s.includes('delivered')) return 'badge-delivered';
+      if (s.includes('out_for') || s.includes('out for')) return 'badge-out_for_delivery';
+      if (s.includes('transit')) return 'badge-in_transit';
+      if (s.includes('fail')) return 'badge-failed';
+      return 'badge-pending';
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '—';
+      try { return new Date(ts).toLocaleString(); } catch { return ts; }
+    }
+
+    function buildTimeline(status, time) {
+      const allSteps = [
+        { label: 'Order Placed', icon: '📋' },
+        { label: 'Picked Up', icon: '📥' },
+        { label: 'In Transit', icon: '🚚' },
+        { label: 'Out for Delivery', icon: '🏃' },
+        { label: 'Delivered', icon: '✅' }
+      ];
+
+      const s = (status || '').toLowerCase();
+      let activeIndex = 0;
+      if (s.includes('picked') || s.includes('pickup')) activeIndex = 1;
+      else if (s.includes('transit')) activeIndex = 2;
+      else if (s.includes('out_for') || s.includes('out for')) activeIndex = 3;
+      else if (s.includes('delivered')) activeIndex = 4;
+      else if (s.includes('fail')) activeIndex = -1;
+
+      const container = document.getElementById('timeline');
+      container.innerHTML = '';
+
+      allSteps.forEach((step, i) => {
+        const item = document.createElement('div');
+        item.className = 'timeline-item';
+        const isActive = i <= activeIndex;
+        item.innerHTML = `
+          <div class="timeline-dot ${isActive ? 'active' : 'pending'}"></div>
+          <div class="timeline-title">${step.icon} ${step.label}</div>
+          <div class="timeline-time">${isActive && i === activeIndex ? formatTime(time) : (isActive ? 'Completed' : 'Pending')}</div>
+        `;
+        container.appendChild(item);
+      });
+
+      if (activeIndex === -1) {
+        container.innerHTML = `
+          <div class="timeline-item">
+            <div class="timeline-dot" style="border-color:var(--danger);background:var(--danger);box-shadow:0 0 12px rgba(239,68,68,.4)"></div>
+            <div class="timeline-title">❌ Delivery Failed</div>
+            <div class="timeline-time">${formatTime(time)}</div>
+          </div>`;
+      }
+    }
+
+    function trackShipment() {
+      const id = document.getElementById('trackInput').value.trim();
+      if (!id) { showToast('Please enter a tracking ID', 'error'); return; }
+
+      // Hide results, show loading
+      document.getElementById('resultCard').classList.remove('show');
+      document.getElementById('errorCard').classList.remove('show');
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('loadingShimmer').classList.add('show');
+
+      fetch(`${API_BASE}/get?tracking_id=${encodeURIComponent(id)}`)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('loadingShimmer').classList.remove('show');
+
+          if (data.error || !data.status) {
+            document.getElementById('errorTitle').textContent = 'Shipment Not Found';
+            document.getElementById('errorMsg').textContent = data.error || `No shipment found with ID "${id}".`;
+            document.getElementById('errorCard').classList.add('show');
+            showToast('Shipment not found', 'error');
+            return;
+          }
+
+          // Populate result
+          document.getElementById('resultId').innerHTML = `${data.tracking_id}<span>Shipment Details</span>`;
+          document.getElementById('resultStatus').textContent = data.status;
+          document.getElementById('resultCarrier').textContent = data.carrier || '—';
+          document.getElementById('resultTime').textContent = formatTime(data.updated_at);
+          document.getElementById('resultBadge').innerHTML = `<span class="badge ${getBadgeClass(data.status)}">${data.status}</span>`;
+
+          buildTimeline(data.status, data.updated_at);
+          document.getElementById('resultCard').classList.add('show');
+          showToast('Shipment found!', 'success');
+        })
+        .catch(err => {
+          document.getElementById('loadingShimmer').classList.remove('show');
+          document.getElementById('errorTitle').textContent = 'Network Error';
+          document.getElementById('errorMsg').textContent = 'Could not reach the server. Please try again.';
+          document.getElementById('errorCard').classList.add('show');
+          showToast('Network error', 'error');
+        });
+    }
+  </script>
+</body>
+</html>

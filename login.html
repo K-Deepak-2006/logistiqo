@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logistiqo — Sign In</title>
+  <meta name="description" content="Sign in to Logistiqo as admin or user to track and manage shipments." />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px 40px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .login-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0
+    }
+
+    .login-bg::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 40%, rgba(230, 57, 70, .08) 0%, transparent 50%), radial-gradient(circle at 70% 60%, rgba(59, 130, 246, .06) 0%, transparent 50%);
+      animation: bgMove 20s ease-in-out infinite alternate
+    }
+
+    @keyframes bgMove {
+      from {
+        transform: translate(0, 0)
+      }
+
+      to {
+        transform: translate(-30px, 20px)
+      }
+    }
+
+    .login-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 40px
+    }
+
+    .login-header .nav-logo {
+      display: inline-flex;
+      margin-bottom: 24px;
+      text-decoration: none
+    }
+
+    .login-header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 8px
+    }
+
+    .login-header p {
+      color: var(--text-secondary);
+      font-size: 15px
+    }
+
+    .login-card {
+      padding: 40px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px)
+    }
+
+    .role-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 32px;
+      background: rgba(255, 255, 255, .04);
+      border-radius: var(--radius);
+      padding: 5px;
+      border: 1px solid var(--border)
+    }
+
+    .role-btn {
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px
+    }
+
+    .role-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--primary-glow)
+    }
+
+    .role-btn:hover:not(.active) {
+      background: rgba(255, 255, 255, .06);
+      color: var(--text-primary)
+    }
+
+    .login-features {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px
+    }
+
+    .login-feature {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--text-secondary)
+    }
+
+    .login-feature-icon {
+      font-size: 20px
+    }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 28px 0;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border)
+    }
+
+    .cognito-btn {
+      width: 100%;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .05);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px
+    }
+
+    .cognito-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px var(--primary-glow);
+      transform: translateY(-2px)
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--text-muted)
+    }
+
+    .login-footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600
+    }
+
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 28px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(34, 197, 94, .08);
+      border: 1px solid rgba(34, 197, 94, .15);
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 600
+    }
+
+    .floating-shapes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0
+    }
+
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: .03;
+      background: #fff
+    }
+
+    .shape-1 {
+      width: 400px;
+      height: 400px;
+      top: -100px;
+      right: -100px;
+      animation: float1 15s ease-in-out infinite
+    }
+
+    .shape-2 {
+      width: 300px;
+      height: 300px;
+      bottom: -50px;
+      left: -50px;
+      animation: float2 18s ease-in-out infinite
+    }
+
+    @keyframes float1 {
+
+      0%,
+      100% {
+        transform: translate(0, 0) rotate(0deg)
+      }
+
+      50% {
+        transform: translate(-30px, 40px) rotate(180deg)
+      }
+    }
+
+    @keyframes float2 {
+
+      0%,
+      100% {
+        transform: translate(0, 0)
+      }
+
+      50% {
+        transform: translate(40px, -30px)
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-loader" id="loader">
+    <div class="loader-ring"></div><span style="color:var(--text-muted);font-size:14px">Authenticating...</span>
+  </div>
+
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">🚢</div><span class="nav-logo-text">Logistiqo</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html#features">Features</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="index.html" class="btn btn-outline">← Back Home</a>
+    </div>
+  </nav>
+
+  <div class="floating-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+  </div>
+  <div class="login-bg"></div>
+
+  <div class="login-page">
+    <div class="login-container">
+      <div class="login-header">
+        <a href="index.html" class="nav-logo">
+          <div class="nav-logo-icon">🚢</div><span class="nav-logo-text">Logistiqo</span>
+        </a>
+        <h1>Welcome Back</h1>
+        <p>Sign in to access your dashboard</p>
+      </div>
+
+      <div class="login-card">
+        <div class="role-toggle">
+          <button class="role-btn active" id="roleUser" onclick="setRole('user')">👤 User Access</button>
+          <button class="role-btn" id="roleAdmin" onclick="setRole('admin')">🛡️ Admin Access</button>
+        </div>
+
+        <div class="login-features" id="userFeatures">
+          <div class="login-feature"><span class="login-feature-icon">📦</span> Track shipments in real-time</div>
+          <div class="login-feature"><span class="login-feature-icon">🔔</span> Receive delivery notifications</div>
+          <div class="login-feature"><span class="login-feature-icon">📊</span> View shipment history</div>
+        </div>
+
+        <div class="login-features" id="adminFeatures" style="display:none">
+          <div class="login-feature"><span class="login-feature-icon">✏️</span> Create & update shipments</div>
+          <div class="login-feature"><span class="login-feature-icon">📡</span> Trigger SNS notifications</div>
+          <div class="login-feature"><span class="login-feature-icon">🗄️</span> Manage DynamoDB records</div>
+        </div>
+
+        <div class="login-divider"><span>Continue with</span></div>
+
+        <button class="cognito-btn" id="loginBtn" onclick="loginCognito()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <polyline points="10 17 15 12 10 7" />
+            <line x1="15" y1="12" x2="3" y2="12" />
+          </svg>
+          Sign in with AWS Cognito
+        </button>
+
+        <div class="secure-badge">🔒 Secured by AWS Cognito — Enterprise-grade authentication</div>
+      </div>
+
+      <div class="login-footer">
+        <p>Don't have an account? <a href="index.html#contact">Contact us</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://c2fh60fzp7.execute-api.ap-south-1.amazonaws.com/prod";
+    const COGNITO_DOMAIN = "https://us-east-1uivej1sjl.auth.us-east-1.amazoncognito.com";
+    const CLIENT_ID = "l6orgemvkts628n03u2sfnsds";
+    const REDIRECT_URI = "https://d26hf23aww7nah.cloudfront.net/login.html";
+
+    let selectedRole = 'user';
+
+    // Check URL params for role
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('role') === 'admin') {
+      setRole('admin');
+    }
+
+    // Check if returning from Cognito with token
+    window.addEventListener('load', () => {
+      const hash = window.location.hash;
+      if (hash) {
+        const params = new URLSearchParams(hash.substring(1));
+        const token = params.get('id_token');
+        if (token) {
+          // Parse JWT to get basic info
+          try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            sessionStorage.setItem('logistiqo_token', token);
+            sessionStorage.setItem('logistiqo_email', payload.email || 'user@logistiqo.com');
+            sessionStorage.setItem('logistiqo_name', payload.name || payload.email || 'User');
+
+            // Route based on stored role
+            const storedRole = sessionStorage.getItem('logistiqo_role') || 'user';
+            window.location.href = storedRole === 'admin' ? 'admin.html' : 'user.html';
+            return;
+          } catch (e) {
+            console.error('Token parse error', e);
+          }
+        }
+      }
+
+      // Already logged in?
+      const existing = sessionStorage.getItem('logistiqo_token');
+      if (existing) {
+        const storedRole = sessionStorage.getItem('logistiqo_role') || 'user';
+        window.location.href = storedRole === 'admin' ? 'admin.html' : 'user.html';
+        return;
+      }
+
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        setTimeout(() => document.getElementById('loader').style.display = 'none', 400);
+      }, 400);
+    });
+
+    function setRole(role) {
+      selectedRole = role;
+      sessionStorage.setItem('logistiqo_role', role);
+      document.getElementById('roleUser').classList.toggle('active', role === 'user');
+      document.getElementById('roleAdmin').classList.toggle('active', role === 'admin');
+      document.getElementById('userFeatures').style.display = role === 'user' ? 'flex' : 'none';
+      document.getElementById('adminFeatures').style.display = role === 'admin' ? 'flex' : 'none';
+    }
+
+    function loginCognito() {
+      sessionStorage.setItem('logistiqo_role', selectedRole);
+      window.location.href = `${COGNITO_DOMAIN}/login?response_type=token&client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}`;
+    }
+  </script>
+</body>
+
+</html>

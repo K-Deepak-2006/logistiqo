@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Logistiqo — Admin Dashboard</title>
+  <meta name="description" content="Admin dashboard to manage and update shipments."/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    .dash{padding:100px 48px 60px;min-height:100vh}
+    .dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px;flex-wrap:wrap;gap:16px}
+    .dash-welcome h1{font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:4px}
+    .dash-welcome p{color:var(--text-secondary);font-size:15px}
+    .user-info{display:flex;align-items:center;gap:12px}
+    .user-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#818cf8);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+    .user-detail span{display:block;font-size:14px;font-weight:600}
+    .user-detail small{color:var(--text-muted);font-size:12px}
+    .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+    .panel{padding:36px;border-radius:var(--radius-lg);background:rgba(255,255,255,.04);border:1px solid var(--border);backdrop-filter:blur(16px)}
+    .panel-title{font-size:18px;font-weight:700;margin-bottom:24px;display:flex;align-items:center;gap:10px}
+    .panel-title span{font-size:22px}
+    .quick-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px}
+    .qstat{padding:24px;border-radius:var(--radius);background:rgba(255,255,255,.04);border:1px solid var(--border);text-align:center;transition:var(--transition)}
+    .qstat:hover{background:rgba(255,255,255,.07);transform:translateY(-2px)}
+    .qstat-icon{font-size:28px;margin-bottom:8px}
+    .qstat-val{font-size:28px;font-weight:900;letter-spacing:-1px}
+    .qstat-label{font-size:12px;color:var(--text-muted);margin-top:4px}
+    .log-list{max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:8px}
+    .log-item{display:flex;align-items:center;gap:14px;padding:16px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--radius);animation:fadeUp .3s ease}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .log-icon{font-size:20px}
+    .log-content{flex:1}
+    .log-title{font-size:14px;font-weight:600}
+    .log-meta{font-size:12px;color:var(--text-muted)}
+    .log-time{font-size:11px;color:var(--text-muted);white-space:nowrap}
+    .log-empty{text-align:center;padding:40px;color:var(--text-muted);font-size:14px}
+    .form-actions{display:flex;gap:12px;margin-top:8px}
+    .status-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+    .status-opt{padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--text-secondary);font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:var(--transition);text-align:center}
+    .status-opt:hover{background:rgba(255,255,255,.06);color:var(--text-primary)}
+    .status-opt.active{border-color:var(--primary);background:rgba(230,57,70,.12);color:var(--primary)}
+    .quick-fill{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+    .quick-fill button{padding:6px 12px;font-size:11px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:50px;color:var(--text-muted);cursor:pointer;font-family:'Inter',sans-serif;transition:var(--transition)}
+    .quick-fill button:hover{background:rgba(255,255,255,.12);color:#fff}
+    @media(max-width:768px){.dash{padding:100px 20px 40px}.admin-grid{grid-template-columns:1fr}.quick-stats{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="page-loader" id="loader"><div class="loader-ring"></div><span style="color:var(--text-muted);font-size:14px">Loading admin panel...</span></div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo"><div class="nav-logo-icon">🚢</div><span class="nav-logo-text">Logistiqo</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="admin.html" class="active">Admin</a></li>
+      <li><a href="user.html">Track</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#" class="btn btn-outline" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="dash">
+    <div class="container">
+      <div class="dash-header">
+        <div class="dash-welcome">
+          <h1>🛡️ Admin Dashboard</h1>
+          <p>Create, update, and manage shipments across all carriers</p>
+        </div>
+        <div class="user-info" id="userInfo">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-detail">
+            <span id="userName">Admin</span>
+            <small id="userEmail">admin@logistiqo.com</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-stats">
+        <div class="qstat">
+          <div class="qstat-icon">📦</div>
+          <div class="qstat-val" id="statTotal">0</div>
+          <div class="qstat-label">Total Updates</div>
+        </div>
+        <div class="qstat">
+          <div class="qstat-icon">✅</div>
+          <div class="qstat-val" id="statDelivered">0</div>
+          <div class="qstat-label">Delivered</div>
+        </div>
+        <div class="qstat">
+          <div class="qstat-icon">🔔</div>
+          <div class="qstat-val" id="statAlerts">0</div>
+          <div class="qstat-label">SNS Alerts Sent</div>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <!-- Update Form -->
+        <div class="panel">
+          <div class="panel-title"><span>✏️</span> Update Shipment</div>
+
+          <div class="form-group">
+            <label class="form-label">Tracking ID</label>
+            <input class="form-input" id="tracking" placeholder="e.g. TRK-2024-001"/>
+          </div>
+
+          <div class="quick-fill">
+            <span style="font-size:11px;color:var(--text-muted);padding:6px 0">Quick fill:</span>
+            <button onclick="genId()">Generate ID</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <div class="status-options" id="statusOptions">
+              <div class="status-opt" data-val="IN_TRANSIT" onclick="selectStatus(this)">🚚 In Transit</div>
+              <div class="status-opt active" data-val="OUT_FOR_DELIVERY" onclick="selectStatus(this)">🏃 Out for Delivery</div>
+              <div class="status-opt" data-val="DELIVERED" onclick="selectStatus(this)">✅ Delivered</div>
+              <div class="status-opt" data-val="FAILED" onclick="selectStatus(this)">❌ Failed</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Carrier</label>
+            <select class="form-select" id="carrier">
+              <option value="FedEx">FedEx</option>
+              <option value="DHL">DHL</option>
+              <option value="UPS">UPS</option>
+              <option value="Blue Dart">Blue Dart</option>
+              <option value="DTDC">DTDC</option>
+              <option value="India Post">India Post</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary btn-lg" style="flex:1" onclick="updateShipment()" id="updateBtn">
+              🚀 Update Shipment
+            </button>
+          </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="panel">
+          <div class="panel-title"><span>📋</span> Recent Activity</div>
+          <div class="log-list" id="logList">
+            <div class="log-empty" id="logEmpty">No updates yet. Create your first shipment!</div>
+          </div>
+          <div style="margin-top:16px;text-align:right">
+            <button class="btn btn-outline" style="font-size:12px;padding:8px 16px" onclick="clearLog()">Clear Log</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;max-width:1200px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">🚢</span><span style="font-weight:700;color:var(--text-primary)">Logistiqo</span></div>
+      <div style="font-size:12px;color:var(--text-muted)">Admin Panel · Powered by AWS</div>
+    </div>
+  </footer>
+
+  <script>
+    const API_BASE = "https://c2fh60fzp7.execute-api.ap-south-1.amazonaws.com/prod";
+    let selectedStatus = 'OUT_FOR_DELIVERY';
+
+    // Auth guard
+    window.addEventListener('load', () => {
+      const token = sessionStorage.getItem('logistiqo_token');
+      if (!token) { window.location.href = 'login.html?role=admin'; return; }
+
+      const name = sessionStorage.getItem('logistiqo_name') || 'Admin';
+      const email = sessionStorage.getItem('logistiqo_email') || '';
+      document.getElementById('userName').textContent = name;
+      document.getElementById('userEmail').textContent = email;
+      document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+
+      loadStats();
+      loadLog();
+
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        setTimeout(() => document.getElementById('loader').style.display='none', 400);
+      }, 400);
+    });
+
+    function logout() { sessionStorage.clear(); window.location.href = 'login.html'; }
+
+    function showToast(msg, type) {
+      const c = document.getElementById('toastContainer');
+      const icons = { success:'✅', error:'❌', info:'ℹ️' };
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.innerHTML = `<span class="toast-icon">${icons[type]}</span><span>${msg}</span>`;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    }
+
+    function selectStatus(el) {
+      document.querySelectorAll('.status-opt').forEach(e => e.classList.remove('active'));
+      el.classList.add('active');
+      selectedStatus = el.dataset.val;
+    }
+
+    function genId() {
+      const id = 'TRK-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*999)+1).padStart(3,'0');
+      document.getElementById('tracking').value = id;
+    }
+
+    function updateShipment() {
+      const token = sessionStorage.getItem('logistiqo_token');
+      const trackingId = document.getElementById('tracking').value.trim();
+      const carrier = document.getElementById('carrier').value;
+
+      if (!trackingId) { showToast('Enter a tracking ID', 'error'); return; }
+      if (!token) { showToast('Authentication required', 'error'); return; }
+
+      const btn = document.getElementById('updateBtn');
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Updating...';
+
+      const data = { tracking_id: trackingId, status: selectedStatus, carrier: carrier };
+
+      fetch(`${API_BASE}/update`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': token },
+        body: JSON.stringify(data)
+      })
+      .then(res => res.json())
+      .then(resp => {
+        btn.disabled = false;
+        btn.innerHTML = '🚀 Update Shipment';
+
+        if (resp.error) {
+          showToast('Error: ' + resp.error, 'error');
+          return;
+        }
+
+        showToast(`Shipment ${trackingId} updated! SNS alert sent.`, 'success');
+        addToLog(trackingId, selectedStatus, carrier);
+        updateStats(selectedStatus);
+        document.getElementById('tracking').value = '';
+      })
+      .catch(err => {
+        btn.disabled = false;
+        btn.innerHTML = '🚀 Update Shipment';
+        showToast('Network error. Try again.', 'error');
+      });
+    }
+
+    // Local activity log
+    function getLog() {
+      try { return JSON.parse(localStorage.getItem('logistiqo_log') || '[]'); } catch { return []; }
+    }
+    function saveLog(log) { localStorage.setItem('logistiqo_log', JSON.stringify(log)); }
+
+    function addToLog(id, status, carrier) {
+      const log = getLog();
+      log.unshift({ id, status, carrier, time: new Date().toISOString() });
+      if (log.length > 50) log.pop();
+      saveLog(log);
+      renderLog(log);
+    }
+
+    function loadLog() { renderLog(getLog()); }
+
+    function renderLog(log) {
+      const container = document.getElementById('logList');
+      const empty = document.getElementById('logEmpty');
+
+      if (!log.length) { empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+
+      // Keep the empty div but clear log items
+      const items = container.querySelectorAll('.log-item');
+      items.forEach(i => i.remove());
+
+      log.slice(0, 20).forEach(entry => {
+        const icons = { DELIVERED:'✅', OUT_FOR_DELIVERY:'🏃', IN_TRANSIT:'🚚', FAILED:'❌' };
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <span class="log-icon">${icons[entry.status] || '📦'}</span>
+          <div class="log-content">
+            <div class="log-title">${entry.id}</div>
+            <div class="log-meta">${entry.status} · ${entry.carrier}</div>
+          </div>
+          <div class="log-time">${new Date(entry.time).toLocaleString()}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function clearLog() {
+      localStorage.removeItem('logistiqo_log');
+      localStorage.removeItem('logistiqo_stats');
+      renderLog([]);
+      loadStats();
+      showToast('Activity log cleared', 'info');
+    }
+
+    // Stats
+    function getStats() {
+      try { return JSON.parse(localStorage.getItem('logistiqo_stats') || '{"total":0,"delivered":0,"alerts":0}'); } catch { return {total:0,delivered:0,alerts:0}; }
+    }
+    function saveStats(s) { localStorage.setItem('logistiqo_stats', JSON.stringify(s)); }
+
+    function loadStats() {
+      const s = getStats();
+      document.getElementById('statTotal').textContent = s.total;
+      document.getElementById('statDelivered').textContent = s.delivered;
+      document.getElementById('statAlerts').textContent = s.alerts;
+    }
+
+    function updateStats(status) {
+      const s = getStats();
+      s.total++;
+      s.alerts++;
+      if (status === 'DELIVERED') s.delivered++;
+      saveStats(s);
+      loadStats();
+    }
+  </script>
+</body>
+</html>

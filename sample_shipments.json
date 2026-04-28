@@ -1,0 +1,4 @@
+﻿{"tracking_id":"123456","status":"OUT_FOR_DELIVERY","raw_status":"Out for Delivery","carrier":"FedEx","updated_at":"2026-04-28T13:47:00"}
+{"tracking_id":"789012","status":"DELIVERED","raw_status":"Package delivered","carrier":"DHL","updated_at":"2026-04-28T12:30:00"}
+{"tracking_id":"345678","status":"IN_TRANSIT","raw_status":"In transit to destination","carrier":"BlueDart","updated_at":"2026-04-28T10:15:00"}
+{"tracking_id":"901234","status":"FAILED","raw_status":"Delivery failed - wrong address","carrier":"DTDC","updated_at":"2026-04-28T09:00:00"}
